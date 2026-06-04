@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Analyzer</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(14, 22, 42, 0.9);
+      --panel-2: rgba(20, 31, 58, 0.9);
+      --text: #eef3ff;
+      --muted: #9da9c6;
+      --accent: #72d8ff;
+      --accent-2: #8bffcf;
+      --danger: #ff7b8b;
+      --border: rgba(143, 170, 255, 0.18);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(114, 216, 255, 0.16), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(139, 255, 207, 0.14), transparent 28%),
+        linear-gradient(160deg, #08101c 0%, #0d1630 48%, #07121d 100%);
+      padding: 28px 16px 36px;
+    }
+    .shell {
+      width: min(90%, 1200px);
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero {
+      padding: 32px;
+      display: grid;
+      gap: 12px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.78rem;
+      margin: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1;
+    }
+    .lede {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .card {
+      padding: 28px;
+    }
+    @media (max-width: 640px) {
+      .hero, .card { padding: 22px; }
+    }
+    label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed rgba(114, 216, 255, 0.45);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    button, .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button {
+      color: #04111e;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 14px 36px rgba(114, 216, 255, 0.18);
+    }
+    .button-link {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    button:hover, .button-link:hover { transform: translateY(-1px); }
+    .error {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 123, 139, 0.12);
+      border: 1px solid rgba(255, 123, 139, 0.25);
+      color: #ffd7dc;
+      margin-bottom: 16px;
+    }
+    .note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Real vs AI image classifier</p>
+      <h1>Statistical image analysis with explainable output</h1>
+      <p class="lede">Upload a JPG, JPEG, or PNG image to classify it with Gaussian Naive Bayes trained on pre-computed grayscale features. The result includes a confidence score, feature-wise comparison, and a frequency spectrum preview.</p>
+    </section>
+
+    <section class="card">
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="image">Choose an image file</label>
+        <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png" required>
+        <div class="actions">
+          <button type="submit">Analyze image</button>
+        </div>
+      </form>
+      <p class="note">If the dataset is unavailable, the app falls back to deterministic heuristic thresholds and will show a warning on the result page.</p>
+    </section>
+  </main>
+</body>
+</html>

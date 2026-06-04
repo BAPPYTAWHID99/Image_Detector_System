@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classification Result</title>
+  <style>
+    :root {
+      --bg: #061018;
+      --panel: rgba(11, 21, 34, 0.92);
+      --panel-soft: rgba(18, 29, 48, 0.9);
+      --text: #f1f6ff;
+      --muted: #a5b0c8;
+      --accent: #75dbff;
+      --accent-2: #8bffcf;
+      --warning: #ffd166;
+      --border: rgba(120, 160, 255, 0.18);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+      --real: #46d39a;
+      --ai: #ff7c8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(117, 219, 255, 0.14), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(139, 255, 207, 0.12), transparent 28%),
+        linear-gradient(160deg, #051019 0%, #0a1530 52%, #07131f 100%);
+      padding: 24px 16px 36px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .shell {
+      width: min(90%, 1200px);
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero { padding: 28px 30px; }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.78rem;
+      color: var(--accent-2);
+    }
+    .decision-line {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3.6vw, 2.6rem);
+      line-height: 1.08;
+      font-weight: 900;
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 3.5vw, 3rem); line-height: 1.05; }
+    .score {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      min-width: 220px;
+    }
+    .score .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .score .value { font-size: 1.8rem; font-weight: 800; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+    .card { padding: 22px; }
+    .warning, .info {
+      padding: 14px 16px;
+      border-radius: 14px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .warning {
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.22);
+      color: #ffe7a6;
+    }
+    .info {
+      background: rgba(117, 219, 255, 0.08);
+      border: 1px solid rgba(117, 219, 255, 0.18);
+      color: #d7f5ff;
+    }
+    .image-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .image-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .image-box h2 {
+      margin: 0;
+      padding: 14px 16px 0;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .image-box img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      object-fit: cover;
+      padding: 14px 16px 16px;
+    }
+    .result-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+    .real { background: rgba(70, 211, 154, 0.14); color: #b8ffd9; border: 1px solid rgba(70, 211, 154, 0.25); }
+    .ai { background: rgba(255, 124, 143, 0.14); color: #ffd1d8; border: 1px solid rgba(255, 124, 143, 0.25); }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+    th { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .bar-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(70, 211, 154, 0.24), rgba(117, 219, 255, 0.16), rgba(255, 124, 143, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-top: 8px;
+    }
+    .bar-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
+    }
+    .legend { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+    .explanation {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #eaf2ff;
+    }
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-start;
+      margin-top: 8px;
+    }
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 960px) {
+      .grid, .image-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero, .card { padding: 20px; }
+      .score { min-width: 0; width: 100%; }
+      .hero-top { align-items: flex-start; }
+      .decision-line { margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <h1 class="decision-line">{% if predicted_class == 'AI' %}This Image is AI Generated{% else %}This Image is Real Picture{% endif %}</h1>
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">Analysis complete</p>
+          <h1>Statistical classification result</h1>
+        </div>
+        <div class="score">
+          <div class="label">Confidence</div>
+          <div class="value">{{ confidence_percent }}%</div>
+        </div>
+      </div>
+      <div class="result-pill {% if predicted_class == 'REAL' %}real{% else %}ai{% endif %}">
+        Predicted class: {{ predicted_class }}
+      </div>
+      <div class="legend">Method: {{ classification_method }}</div>
+    </section>
+
+    {% if stats_warning %}
+    <section class="warning">{{ stats_warning }}</section>
+    {% endif %}
+    {% if heuristic_notice %}
+    <section class="warning">{{ heuristic_notice }}</section>
+    {% endif %}
+
+    <section class="grid">
+      <div class="card">
+        <div class="image-row">
+          <div class="image-box">
+            <h2>Uploaded image</h2>
+            <img src="{{ original_image_data }}" alt="Uploaded image preview">
+          </div>
+          <div class="image-box">
+            <h2>Frequency spectrum</h2>
+            <img src="{{ spectrum_data }}" alt="Frequency spectrum preview">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="info">{{ explanation }}</div>
+        <div class="explanation">
+          The classifier compares the uploaded image against class-wise means and variances for all extracted statistical features, then converts the Gaussian Naive Bayes or logistic fallback scores into a confidence percentage.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Feature comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Uploaded value</th>
+              <th>REAL mean ± 1 std</th>
+              <th>AI mean ± 1 std</th>
+              <th>Relative position</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in feature_rows %}
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>{{ row.value }}</td>
+              <td>{{ row.real_mean }} ± {{ row.real_std }}</td>
+              <td>{{ row.ai_mean }} ± {{ row.ai_std }}</td>
+              <td>
+                <div>{{ row.marker_position }}%</div>
+                <div class="bar-track">
+                  <div class="bar-marker" style="left: calc({{ row.marker_position }}% - 2px);"></div>
+                </div>
+                <div class="legend">Lower values lean left, higher values lean right.</div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="footer-actions">
+      <a class="button-link" href="/">Upload another image</a>
+    </section>
+  </main>
+</body>
+</html>
